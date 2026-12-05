@@ -1,111 +1,130 @@
 # Linux Backup Manager
 
-A Bash backup utility that creates timestamped archives, verifies them, logs results, and applies retention.
+A Bash-based backup utility that creates timestamped compressed archives, verifies archive integrity, records execution activity, and enforces an automated retention policy.
 
-## Problem & Solution
+## Problem Statement
 
-- **Problem:** Manual backups can be inconsistent, unverified, and left to accumulate until storage runs out.
-- **Approach:** The script validates paths, creates and checks a compressed archive, and keeps the seven newest matching backups.
-- **Outcome:** Each run leaves a timestamped, verified backup and an activity log for review.
+Manual backup processes can be inconsistent and difficult to maintain. Archives may be created without integrity checks, execution results may not be recorded, and outdated backups can accumulate until they consume available storage.
 
-## Screenshots
+## Solution
 
-<table>
-  <tr>
-    <td align="center" valign="top">
-      <img src="docs/screenshots/successful-backup.png" alt="Successful Backup" width="420">
-      <br><sub>Successful Backup</sub>
-    </td>
-    <td align="center" valign="top">
-      <img src="docs/screenshots/retention-policy.png" alt="Backup Retention" width="420">
-      <br><sub>Backup Retention</sub>
-    </td>
-  </tr>
-  <tr>
-    <td align="center" valign="top">
-      <img src="docs/screenshots/automated-tests.png" alt="Automated Tests" width="420">
-      <br><sub>Automated Tests</sub>
-    </td>
-    <td></td>
-  </tr>
-</table>
+Linux Backup Manager automates the backup workflow through a Bash script that:
 
-## Architecture Diagram
+- Validates the source directory before starting.
+- Creates a timestamped `.tar.gz` archive.
+- Verifies the generated archive before treating the backup as successful.
+- Records backup operations and errors in a log file.
+- Retains the seven newest matching backup archives and removes older ones after successful verification.
+
+## Architecture
 
 ![Linux Backup Manager Architecture](docs/diagrams/architecture.png)
 
-### Architecture Notes
+The workflow covers source validation, archive creation, integrity verification, activity logging, and retention cleanup.
 
-The diagram below illustrates the Linux Backup Manager workflow, including source validation, archive creation, integrity verification, logging, and backup retention.
+The editable architecture diagram is available in [linux-backup-manager.drawio](docs/diagrams/linux-backup-manager.drawio).
 
+## Screenshots
 
-The editable diagram source is available here: [linux-backup-manager.drawio](docs/diagrams/linux-backup-manager.drawio).
+| Successful Backup | Backup Retention |
+|:---:|:---:|
+| ![Successful Backup](docs/screenshots/successful-backup.png) | ![Backup Retention](docs/screenshots/retention-policy.png) |
+| Automated Tests | |
+| ![Automated Tests](docs/screenshots/automated-tests.png) | |
 
-## Project Details
+## Features
 
-### Features
-
-
-- Timestamped `.tar.gz` backups
+- Timestamped `.tar.gz` backup archives
 - Source directory validation
 - Archive integrity verification
-- Timestamped activity and error logs
+- Timestamped activity and error logging
 - Automatic retention of the seven newest matching backups
-- Automated tests
-- Compatible with macOS Bash 3.2 and common Linux Bash environments
+- Automated test suite
+- Compatibility with macOS Bash 3.2 and common Linux Bash environments
 
+## Technology Stack
 
-### Requirements
+- **Language:** Bash
+- **Archiving:** `tar`
+- **Utilities:** Standard Unix command-line tools
+- **Automation:** GitHub Actions
+- **Testing:** Bash test script
+- **Version Control:** Git and GitHub
 
+## Requirements
 
 - Bash
 - `tar`
 - Standard Unix utilities
 
+## Installation and Usage
 
-### Usage
-
-
-Make the script executable:
+Make the backup script executable:
 
 ```bash
 chmod +x backup.sh
 ```
 
-Run a backup:
+Run a backup by providing the source directory and backup destination:
 
 ```bash
 ./backup.sh /path/to/source /path/to/backups
 ```
 
-Example:
+### Example
+
+Create a sample source directory and file:
 
 ```bash
 mkdir -p ~/backup-demo/source
 echo "Hello backup" > ~/backup-demo/source/example.txt
+```
 
+Run the backup:
+
+```bash
 ./backup.sh ~/backup-demo/source ~/backup-demo/backups
 ```
 
+The script creates a timestamped compressed archive in the specified destination.
 
-### Logs
+## Backup Workflow
 
+1. **Input validation:** Checks that the source directory is valid before proceeding.
+2. **Archive creation:** Packages the source directory into a timestamped `.tar.gz` archive.
+3. **Integrity verification:** Checks the generated archive before considering the backup successful.
+4. **Logging:** Records execution timestamps, backup results, errors, and retention activity.
+5. **Retention cleanup:** After successful verification, keeps the seven newest matching archives and removes older matching files.
 
-The script creates `backup.log` in the backup destination. It records timestamps, backup results, and retention cleanup activity.
+## Logging
 
+The script creates `backup.log` in the backup destination.
 
-### Retention Policy
+The log records:
 
+- Execution timestamps
+- Backup creation results
+- Errors encountered during execution
+- Retention cleanup activity
 
-The script keeps the seven newest matching backup archives in the selected destination and removes older matching archives after a successful archive verification.
+This provides an operational record that can be reviewed when troubleshooting backup runs.
 
-**Important:** Test the script with disposable files before using it for important data. This project is a learning tool, not a replacement for a tested disaster-recovery system or off-site backup strategy.
+## Retention Policy
 
-Retention runs only after a new archive has been created and verified. It removes older matching `backup_*_<source>.tar.gz` files from the destination, so use a dedicated backup directory and confirm its contents before the first run.
+The retention policy keeps the seven newest matching backup archives in the selected destination.
 
+Older matching archives are removed only after a new archive has been created and verified successfully.
 
-### Automated Tests
+**Important operational considerations:**
 
+- Use a dedicated backup directory.
+- Review the destination contents before the first run.
+- Retention cleanup targets matching `backup_*_<source>.tar.gz` archives.
+- Test the script with disposable data before using it with important files.
+
+This utility is designed for backup automation demonstrations and does not replace a tested disaster-recovery process, off-site storage, or a comprehensive backup strategy.
+
+## Automated Tests
 
 Run the test suite:
 
@@ -114,11 +133,26 @@ chmod +x tests/test-backup.sh
 ./tests/test-backup.sh
 ```
 
-The tests check backup creation, archive contents, missing-source handling, and seven-backup retention.
+The test suite checks:
 
+- Backup archive creation
+- Archive contents
+- Handling of a missing source directory
+- Seven-backup retention behavior
 
-### Project Structure
+## Continuous Integration
 
+GitHub Actions provides automated validation on pushes and pull requests using an Ubuntu Linux runner.
+
+The CI workflow:
+
+- Validates Bash syntax for the backup script and test script.
+- Runs automated tests covering archive creation, archive contents, invalid source handling, and retention behavior.
+- Reports workflow results through GitHub Actions.
+
+Workflow configuration: `.github/workflows/ci.yml`
+
+## Project Structure
 
 ```text
 linux-backup-manager/
@@ -127,45 +161,36 @@ linux-backup-manager/
 │   └── test-backup.sh
 ├── docs/
 │   ├── diagrams/
+│   │   ├── architecture.png
+│   │   └── linux-backup-manager.drawio
 │   └── screenshots/
-├── .github/workflows/ci.yml
+│       ├── successful-backup.png
+│       ├── retention-policy.png
+│       └── automated-tests.png
+├── .github/
+│   └── workflows/
+│       └── ci.yml
 └── README.md
 ```
 
+## Engineering Areas
 
-### Skills Demonstrated
-
-
-- Bash scripting
-- Linux and macOS command-line tools
-- File archiving with tar
+- Bash scripting and shell compatibility
+- File archiving and compression with `tar`
 - Input validation and error handling
+- Archive integrity verification
 - Logging and retention automation
 - Automated testing
-- Git and GitHub
+- GitHub Actions CI
+- Git-based version control
 
+## Future Enhancements
 
-### Future Improvements
-
-
-- Dry-run mode
+- Dry-run mode for previewing backup operations
 - Configurable retention count
-- Exclusion patterns
-- Restore command
-
-
-### Continuous Integration
-
-
-This project uses GitHub Actions to automatically validate and test the Bash backup utility on an Ubuntu Linux runner.
-
-The CI workflow runs on pushes and pull requests and performs the following checks:
-
-- Validates Bash syntax for the backup script and test script.
-- Runs automated tests for backup creation, archive contents, invalid source handling, and backup retention.
-- Reports the workflow status through GitHub Actions.
-
-Workflow configuration: `.github/workflows/ci.yml`
+- File and directory exclusion patterns
+- Restore functionality
+- Optional remote backup destinations
 
 ## Author
 
