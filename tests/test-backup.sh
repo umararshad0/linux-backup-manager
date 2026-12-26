@@ -99,7 +99,7 @@ echo "PASS: Temporary files cleaned up"
 
 echo "Test 8: Retain seven backups"
 
-for i in {1..7}; do
+for _ in {1..7}; do
     sleep 1
     "$BACKUP_SCRIPT" "$SOURCE" "$DEST" > /dev/null
 done
