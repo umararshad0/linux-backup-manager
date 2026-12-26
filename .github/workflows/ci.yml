@@ -1,9 +1,11 @@
-
 name: Linux Backup Manager CI
 
 on:
   push:
   pull_request:
+
+permissions:
+  contents: read
 
 jobs:
   test:
@@ -17,10 +19,18 @@ jobs:
       - name: Check Bash version
         run: bash --version
 
-      - name: Check Bash syntax
+      - name: Install ShellCheck
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y shellcheck
+
+      - name: Validate Bash syntax
         run: |
           bash -n backup.sh
           bash -n tests/test-backup.sh
+
+      - name: Run ShellCheck
+        run: shellcheck backup.sh tests/test-backup.sh
 
       - name: Run automated tests
         run: bash tests/test-backup.sh
