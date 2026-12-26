@@ -8,8 +8,9 @@ TEMP_ARCHIVE=""
 RETENTION_LIST=""
 
 cleanup() {
-    [[ -n "$TEMP_ARCHIVE" ]] && rm -f -- "$TEMP_ARCHIVE"
-    [[ -n "$RETENTION_LIST" ]] && rm -f -- "$RETENTION_LIST"
+    if [[ -n "$TEMP_ARCHIVE" ]]; then rm -f -- "$TEMP_ARCHIVE"; fi
+    if [[ -n "$RETENTION_LIST" ]]; then rm -f -- "$RETENTION_LIST"; fi
+    return 0
 }
 
 trap cleanup EXIT
